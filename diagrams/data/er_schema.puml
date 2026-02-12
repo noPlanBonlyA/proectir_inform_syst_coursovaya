@@ -1,0 +1,117 @@
+@startuml
+hide circle
+skinparam linetype ortho
+title ER - Demand Forecasting System
+
+entity "Store" as store {
+  *store_id : int <<PK>>
+  --
+  region : varchar
+  format : varchar
+}
+
+entity "Product" as prod {
+  *sku_id : int <<PK>>
+  --
+  category_id : int <<FK>>
+  name : varchar
+  shelf_life_days : int
+}
+
+entity "Category" as cat {
+  *category_id : int <<PK>>
+  --
+  name : varchar
+}
+
+entity "SalesFact" as sales {
+  *sale_id : bigserial <<PK>>
+  --
+  store_id : int <<FK>>
+  sku_id : int <<FK>>
+  ts : datetime
+  qty : int
+  price : numeric
+  promo_flag : bool
+}
+
+entity "InventorySnapshot" as inv {
+  *snapshot_id : bigserial <<PK>>
+  --
+  store_id : int <<FK>>
+  sku_id : int <<FK>>
+  ts : datetime
+  on_hand_qty : int
+}
+
+entity "InboundShipment" as ship {
+  *shipment_id : bigserial <<PK>>
+  --
+  store_id : int <<FK>>
+  sku_id : int <<FK>>
+  eta : datetime
+  qty_in_transit : int
+}
+
+entity "PromoCalendar" as promo {
+  *promo_id : bigserial <<PK>>
+  --
+  sku_id : int <<FK>>
+  store_id : int <<FK>>
+  start_date : date
+  end_date : date
+  promo_type : varchar
+}
+
+entity "Forecast" as fc {
+  *forecast_id : bigserial <<PK>>
+  --
+  store_id : int <<FK>>
+  sku_id : int <<FK>>
+  target_date : date
+  yhat : numeric
+  yhat_p50 : numeric
+  yhat_p90 : numeric
+  model_version : varchar
+}
+
+entity "OrderRecommendation" as rec {
+  *rec_id : bigserial <<PK>>
+  --
+  store_id : int <<FK>>
+  sku_id : int <<FK>>
+  target_date : date
+  recommended_qty : int
+  reason : varchar
+}
+
+entity "DataMart_StoreDay" as dm {
+  *store_id : int <<PK,FK>>
+  *day : date <<PK>>
+  --
+  revenue : numeric
+  oos_minutes : int
+  writeoff_qty : int
+}
+
+cat ||--o{ prod
+store ||--o{ sales
+prod  ||--o{ sales
+
+store ||--o{ inv
+prod  ||--o{ inv
+
+store ||--o{ ship
+prod  ||--o{ ship
+
+store ||--o{ promo
+prod  ||--o{ promo
+
+store ||--o{ fc
+prod  ||--o{ fc
+
+store ||--o{ rec
+prod  ||--o{ rec
+
+store ||--o{ dm
+@enduml

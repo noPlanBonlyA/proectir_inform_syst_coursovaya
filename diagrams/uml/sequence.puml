@@ -1,0 +1,32 @@
+@startuml
+title Sequence - Get recommendations and confirm order
+
+actor Manager
+participant "Manager UI" as UI
+participant "API Gateway" as GW
+participant "Recommendation API" as Rec
+participant "NoSQL Store" as DB
+participant "Event Bus" as Bus
+participant "Monitoring" as Mon
+
+Manager -> UI: Open "Order recommendations"
+UI -> GW: GET /recommendations?store=...
+GW -> Rec: forward request
+Rec -> DB: read latest recommendations
+DB --> Rec: recommendations
+Rec --> GW: response
+GW --> UI: response
+UI --> Manager: show list with quantities
+
+Manager -> UI: Confirm recommendations
+UI -> GW: POST /orders/confirm
+GW -> Rec: confirm
+Rec -> DB: write confirmation, reasons
+Rec -> Bus: publish OrderConfirmed
+Rec --> GW: ok
+GW --> UI: ok
+UI --> Manager: success
+
+Bus -> Mon: OrderConfirmed event
+Mon -> DB: write audit trail
+@enduml

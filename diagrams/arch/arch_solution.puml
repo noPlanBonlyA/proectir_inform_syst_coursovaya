@@ -1,0 +1,79 @@
+@startuml
+skinparam linetype ortho
+title Architecture - Distributed Data and ML
+
+rectangle "Users" {
+  [Manager UI]
+  [Admin BI]
+}
+
+cloud "Edge" {
+  [CDN]
+  [WAF/Anti-DDoS]
+}
+
+node "Kubernetes" {
+  [API Gateway]
+  [Catalog Service]
+  [Recommendation Service]
+  [Data Ingestion]
+  [Feature Builder]
+  [Batch Forecaster]
+  [Monitoring Service]
+}
+
+database "Data Lake (Object Storage)" as dl
+database "NoSQL (Operational)" as nosql
+database "Redis (Cache)" as redis
+database "OLAP DWH (ClickHouse)" as olap
+database "Search (OpenSearch)" as search
+queue "Event Bus (Kafka/Rabbit)" as bus
+
+[Manager UI] -> [CDN]
+[CDN] -> [WAF/Anti-DDoS]
+[WAF/Anti-DDoS] -> [API Gateway]
+
+[API Gateway] -> [Catalog Service]
+[API Gateway] -> [Recommendation Service]
+
+[Catalog Service] -> search
+[Catalog Service] -> redis
+[Catalog Service] -> nosql
+
+[Recommendation Service] -> redis
+[Recommendation Service] -> nosql
+[Recommendation Service] -> olap
+
+[Data Ingestion] -> dl
+[Data Ingestion] -> bus
+
+[Feature Builder] -> dl
+[Feature Builder] -> nosql
+[Feature Builder] -> olap
+
+[Batch Forecaster] -> dl
+[Batch Forecaster] -> olap
+[Batch Forecaster] -> nosql
+[Batch Forecaster] -> bus
+
+[Monitoring Service] -> olap
+[Monitoring Service] -> bus
+
+[Admin BI] -> olap
+
+note right of dl
+Сырые данные: продажи, остатки, промо
+Масштаб: миллиарды строк
+end note
+
+note right of nosql
+Операционные данные:
+прогнозы, рекомендации,
+статусы принятия, настройки
+end note
+
+note right of olap
+Витрины:
+аналитика, KPI, контроль пилота
+end note
+@enduml

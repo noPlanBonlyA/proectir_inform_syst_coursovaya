@@ -1,0 +1,51 @@
+@startuml
+title UML Components
+
+package "Frontend" {
+  [Manager UI]
+  [Admin BI]
+}
+
+package "Backend Services" {
+  [Auth]
+  [Catalog API]
+  [Recommendation API]
+  [Pilot Metrics API]
+}
+
+package "ML Platform" {
+  [Ingestion]
+  [Feature Store]
+  [Training]
+  [Batch Inference]
+  [Model Registry]
+  [Monitoring]
+}
+
+database "NoSQL Store" as nosql
+database "OLAP DWH" as olap
+database "Data Lake" as dl
+queue "Event Bus" as bus
+database "Cache" as cache
+database "Search" as search
+
+[Manager UI] --> [Catalog API]
+[Manager UI] --> [Recommendation API]
+[Admin BI] --> [Pilot Metrics API]
+
+[Catalog API] --> search
+[Catalog API] --> cache
+[Recommendation API] --> nosql
+[Pilot Metrics API] --> olap
+
+[Ingestion] --> dl
+[Ingestion] --> bus
+[Feature Store] --> dl
+[Feature Store] --> nosql
+[Training] --> dl
+[Training] --> [Model Registry]
+[Batch Inference] --> nosql
+[Batch Inference] --> olap
+[Monitoring] --> olap
+[Monitoring] --> bus
+@enduml
